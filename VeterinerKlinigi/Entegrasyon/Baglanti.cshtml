@@ -1,0 +1,52 @@
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout = "/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "MCP bağlantısı";
+}
+<section class="mx-auto py-4" style="max-width:690px">
+    <h1 class="h3">MCP Inspector bağlantısı</h1>
+    <p>Üye hesabındaki hayvanları ve aşı kayıtlarını okumak, randevu saatlerini sorgulamak ve randevu talebi göndermek için bu bağlantıyı kullan.</p>
+    <div class="border rounded p-4 my-3">
+        <label for="adres" class="form-label fw-bold">Sunucu adresi · Streamable HTTP</label>
+        <input id="adres" class="form-control mb-3" readonly value="@Url.Content("~/mcp")" />
+        <script>
+            const mcpAdresAlani = document.getElementById("adres");
+            mcpAdresAlani.value = new URL(mcpAdresAlani.value, location.origin).href;
+        </script>
+        @if (ViewData["Anahtar"] is string kod)
+        {
+            <label for="anahtar" class="form-label fw-bold">Bearer anahtarı · 15 dakika</label>
+            <input id="anahtar" class="form-control" type="password" readonly autocomplete="off" value="@kod" />
+            <button type="button" class="btn btn-outline-primary mt-2" id="kopyala">Anahtarı kopyala</button>
+            <small role="status" id="sonuc"></small>
+            <script>
+            document.getElementById("kopyala").addEventListener("click", async () => {
+                const sonuc = document.getElementById("sonuc");
+                try {
+                    await navigator.clipboard.writeText(document.getElementById("anahtar").value);
+                    sonuc.textContent = " Kopyalandı.";
+                } catch {
+                    const alan = document.getElementById("anahtar");
+                    alan.type = "text";
+                    alan.select();
+                    sonuc.textContent = " Ctrl+C ile kopyala. Anahtarı gizli tut.";
+                }
+            });
+            </script>
+        }
+        @if (ViewData["Iptal"] is true)
+        {
+            <p role="status" class="text-success">Bu hesabın anahtarı iptal edildi.</p>
+        }
+        <p class="my-3">Yeni anahtar eskisini iptal eder. Anahtarı paylaşma ve ekran görüntülerine dahil etme. Test bitince erişimi iptal et.</p>
+        <div class="d-flex gap-2 flex-wrap">
+            <form method="post" asp-controller="McpBaglanti" asp-action="Olustur">
+                <button class="btn btn-success">Anahtar oluştur</button>
+            </form>
+            <form method="post" asp-controller="McpBaglanti" asp-action="Iptal">
+                <button class="btn btn-outline-danger">Erişimi iptal et</button>
+            </form>
+        </div>
+    </div>
+    <a asp-controller="Randevu" asp-action="Index">Randevularımı kontrol et</a>
+</section>

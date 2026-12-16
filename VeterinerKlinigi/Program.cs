@@ -21,6 +21,7 @@ builder.Services.AddControllersWithViews();
 
 builder.Services.AddScoped<VeterinerKlinigi.Services.AsiService>();
 builder.Services.AddScoped<VeterinerKlinigi.Services.RandevuService>();
+VeterinerKlinigi.Entegrasyon.KlinikEntegrasyon.Ekle(builder.Services);
 
 var app = builder.Build();
 
@@ -53,5 +54,7 @@ app.MapRazorPages()
    .WithStaticAssets();
 
 await RoleSeeder.InitializeAsync(app);
+
+VeterinerKlinigi.Entegrasyon.KlinikEntegrasyon.Bagla(app);
 
 app.Run();
