@@ -1,0 +1,81 @@
+@page
+@model VeterinerKlinigi.Areas.Identity.Pages.Account.RegisterModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    ViewData["Title"] = "Üye Ol";
+    Layout = "/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+
+                    <h2 class="text-center mb-4">Üye Ol</h2>
+
+                    <form method="post">
+
+                        <input type="hidden" asp-for="ReturnUrl" />
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="text-danger"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="Input.Email"
+                                   class="form-label"></label>
+
+                            <input asp-for="Input.Email"
+                                   class="form-control" />
+
+                            <span asp-validation-for="Input.Email"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Input.Password"
+                                   class="form-label"></label>
+
+                            <input asp-for="Input.Password"
+                                   class="form-control" />
+
+                            <span asp-validation-for="Input.Password"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Input.ConfirmPassword"
+                                   class="form-label"></label>
+
+                            <input asp-for="Input.ConfirmPassword"
+                                   class="form-control" />
+
+                            <span asp-validation-for="Input.ConfirmPassword"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-success w-100">
+                            Kayıt Ol
+                        </button>
+
+                    </form>
+
+                    <div class="text-center mt-3">
+                        <a asp-page="./Login">
+                            Zaten hesabınız var mı? Giriş yapın.
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="/Views/Shared/_ValidationScriptsPartial.cshtml" />
+}

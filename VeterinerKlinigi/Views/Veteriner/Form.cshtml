@@ -1,0 +1,98 @@
+@model VeterinerKlinigi.Models.VeterinerFormModel
+
+@{
+    bool duzenle = Model.Id != 0;
+    string islem = duzenle ? "Edit" : "Create";
+
+    ViewData["Title"] = duzenle
+        ? "Veteriner Düzenle"
+        : "Yeni Veteriner Ekle";
+}
+
+<div class="container mt-4">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-6">
+
+            <div class="card shadow">
+
+                <div class="card-body p-4">
+
+                    <h3 class="mb-4">@ViewData["Title"]</h3>
+
+                    <form asp-action="@islem"
+                          asp-route-id="@(duzenle ? Model.Id : (int?)null)"
+                          method="post">
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="text-danger"></div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Ad Soyad</label>
+                            <input asp-for="AdSoyad"
+                                   class="form-control" />
+                            <span asp-validation-for="AdSoyad"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Uzmanlık</label>
+                            <input asp-for="Uzmanlik"
+                                   class="form-control" />
+                            <span asp-validation-for="Uzmanlik"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Açıklama</label>
+                            <textarea asp-for="Aciklama"
+                                      class="form-control"
+                                      rows="3"></textarea>
+                        </div>
+
+                        @if (!duzenle)
+                        {
+                            <div class="mb-3">
+                                <label class="form-label">E-posta</label>
+                                <input asp-for="Email"
+                                       class="form-control" />
+                                <span asp-validation-for="Email"
+                                      class="text-danger"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Şifre</label>
+                                <input asp-for="Sifre"
+                                       type="password"
+                                       class="form-control" />
+                                <span asp-validation-for="Sifre"
+                                      class="text-danger"></span>
+                            </div>
+                        }
+                        else
+                        {
+                            <p>E-posta: @Model.Email</p>
+                        }
+
+                        <button type="submit"
+                                class="btn btn-success">
+                            Kaydet
+                        </button>
+
+                        <a asp-action="Index"
+                           class="btn btn-secondary">
+                            Geri Dön
+                        </a>
+
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
