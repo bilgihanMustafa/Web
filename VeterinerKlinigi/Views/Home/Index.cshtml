@@ -1,52 +1,139 @@
-﻿@{
+@using Microsoft.EntityFrameworkCore
+@using VeterinerKlinigi.Models
+@using VeterinerKlinigi.Services
+@inject RandevuService Randevular
+@inject VeterinerKlinigi.Entegrasyon.KlinikSorgu Sorgu
+@{
     ViewData["Title"] = "Ana Sayfa";
+    var tr = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+    var admin = User.IsInRole("Admin");
+    var hekim = !admin && User.IsInRole("Veteriner");
+    var uye = !admin && !hekim && User.IsInRole("Uye");
+    var yetkili = admin || hekim || uye;
+    var panel = admin ? "Yönetici paneli" : hekim ? "Veteriner paneli" : "Randevularım";
+    var simdi = RandevuService.Simdi;
+    var hizmetler = new System.Collections.Generic.List<HizmetSecenek>();
+    VeterinerKlinigi.Models.Randevu? siradaki = null;
+    if (yetkili)
+    {
+        Context.Response.Headers["Cache-Control"] = "private, no-store";
+        // Aynı kullanıcı filtresi RandevuController içinde de kullanılıyor.
+        siradaki = await Randevular.Gorunenler(User).AsNoTracking()
+            .Where(r => r.Baslangic >= simdi &&
+                (r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi))
+            .OrderBy(r => r.Baslangic).ThenBy(r => r.Id)
+            .Include(r => r.EvcilHayvan).Include(r => r.Hizmet).Include(r => r.Veteriner)
+            .FirstOrDefaultAsync();
+        hizmetler = await Sorgu.Hizmetler();
+    }
 }
-
-<div class="text-center mt-5">
-
-    <h1>Veteriner Kliniğine Hoş Geldiniz</h1>
-
-    <p>Evcil hayvanlarınızın sağlık ve randevu işlemlerini yönetin.</p>
-
-    @if (User.IsInRole("Uye"))
+<div class="vk-home">
+    <section class="vk-hero" aria-labelledby="vk-baslik">
+        <div class="vk-copy">
+            <div class="vk-kicker"><span></span>@(admin ? "Klinik yönetimi" : hekim ? "Veteriner paneli" : "Veteriner kliniği")</div>
+            @if (admin || hekim)
+            {
+                <h1 id="vk-baslik">Bugün klinikte <em>neler var?</em></h1>
+                <p>Randevu taleplerini inceleyin ve günün muayenelerini planlayın.</p>
+            }
+            else
+            {
+                <h1 id="vk-baslik">Minik dostlarınız <em>emin ellerde.</em></h1>
+                <p>Randevu alın, aşı tarihlerini ve muayene notlarını tek bir yerden takip edin.</p>
+            }
+            <div class="vk-actions">
+            @if (yetkili)
+            {
+                <a class="vk-primary" href="@(admin ? Url.Content("~/Admin") : uye ? Url.Content("~/Randevu/Form") : Url.Content("~/Randevu"))">
+                    @(uye ? "Randevu al" : panel) <span aria-hidden="true">→</span>
+                </a>
+                @if (admin)
+                {
+                    <a class="vk-more" href="@Url.Content("~/Randevu")">Randevular</a>
+                }
+                else
+                {
+                    <a class="vk-more" href="#hizmetler">Hizmetleri incele</a>
+                }
+            }
+            else
+            {
+                <a class="vk-primary" href="@Url.Content("~/Identity/Account/Login")">Giriş yap <span aria-hidden="true">→</span></a>
+                <a class="vk-more" href="@Url.Content("~/Identity/Account/Register")">Üye ol</a>
+            }
+            </div>
+        </div>
+        <img class="vk-pets" src="@Url.Content("~/klinik/dostlar.svg")" alt="" width="580" height="430" />
+    </section>
+    @if (yetkili)
     {
-        <a asp-controller="Hayvan"
-           asp-action="Index"
-           class="btn btn-success">
-            Hayvanlarım
-        </a>
-
-        <a asp-controller="Asi"
-           asp-action="Index"
-           class="btn btn-info">
-            Aşı Takvimi
-        </a>
+        <section class="vk-next" aria-label="Sıradaki randevu">
+            @if (siradaki != null)
+            {
+                <div class="vk-day" aria-hidden="true">
+                    <strong>@siradaki.Baslangic.ToString("dd", tr)</strong>
+                    @siradaki.Baslangic.ToString("MMM", tr)
+                </div>
+                <div class="vk-visit">
+                    <div class="vk-kicker">Sıradaki randevu</div>
+                    <h2>@(siradaki.EvcilHayvan?.Ad) · @(siradaki.Hizmet?.Ad)</h2>
+                </div>
+                <div class="vk-when">
+                    <strong>@siradaki.Baslangic.ToString("d MMMM yyyy, HH:mm", tr)</strong>
+                    <div>@(siradaki.Veteriner?.AdSoyad)</div>
+                </div>
+                @if (siradaki.Durum == RandevuDurumu.Bekliyor)
+                {
+                    <span class="vk-pill">Onay bekliyor</span>
+                }
+                else
+                {
+                    <span class="vk-pill vk-ok">Onaylandı</span>
+                }
+            }
+            else
+            {
+                <div class="vk-visit">
+                    <h2>Yaklaşan randevu yok</h2>
+                    <div>@(uye ? "Yeni bir randevu için hizmet seçebilirsiniz." : "Gelecek randevular burada görünecek.")</div>
+                </div>
+            }
+            <a class="vk-more" href="@Url.Content("~/Randevu")">@(uye ? "Randevularım" : "Tüm randevular") →</a>
+        </section>
+        <section id="hizmetler" aria-labelledby="vk-hizmetler">
+            <div class="vk-head">
+                <h2 id="vk-hizmetler">Klinik hizmetleri</h2>
+                <input type="search" id="vk-ara" placeholder="Hizmet ara" aria-label="Hizmet ara" hidden />
+            </div>
+            <p id="vk-bos" role="status" hidden>Bu aramayla eşleşen hizmet yok.</p>
+            @if (hizmetler.Count == 0)
+            {
+                <p>Henüz hizmet eklenmedi.</p>
+            }
+            <div class="vk-list">
+                @foreach (var h in hizmetler)
+                {
+                    <article class="vk-service">
+                        <div>
+                            <h3>@tr.TextInfo.ToTitleCase(h.Ad.ToLower(tr))</h3>
+                            <span>@h.SureDakika dk</span>
+                        </div>
+                        <strong>@(h.Ucret == 0 ? "Ücretsiz" : h.Ucret.ToString("N2", tr) + " TL")</strong>
+                        @if (uye)
+                        {
+                            <a href="@Url.Action("Form", "Randevu", new { hizmet = h.Id })" aria-label="@h.Ad için randevu al">→</a>
+                        }
+                    </article>
+                }
+            </div>
+        </section>
     }
-
-    @if (User.IsInRole("Admin"))
+    else
     {
-        <a asp-controller="Admin" asp-action="Index"
-           class="btn btn-primary">
-            Yönetici Paneli
-        </a>
-
-        <a asp-controller="Hayvan" asp-action="Index"
-           class="btn btn-success">
-            Kayıtlı Hayvanlar
-        </a>
-
-        <a asp-controller="Asi" asp-action="Index"
-           class="btn btn-info">
-            Aşı Yönetimi
-        </a>
+        <section class="vk-start" aria-label="Nasıl çalışır?">
+            <article><b>01</b><h2>Hayvanınızı ekleyin</h2><p>Üye olun ve minik dostunuzun profilini oluşturun.</p></article>
+            <article><b>02</b><h2>Randevu alın</h2><p>Hizmet seçin, hekiminizin uygun saatlerini görün ve talep gönderin.</p></article>
+            <article><b>03</b><h2>Bakımını takip edin</h2><p>Muayene notlarına ve bir sonraki aşı tarihine hesabınızdan ulaşın.</p></article>
+        </section>
     }
-
-    @if (User.IsInRole("Veteriner"))
-    {
-        <a asp-controller="Asi" asp-action="Index"
-           class="btn btn-info">
-            Hasta Aşı Kayıtları
-        </a>
-    }
-
 </div>
