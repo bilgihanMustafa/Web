@@ -1,0 +1,78 @@
+@model IEnumerable<VeterinerKlinigi.Models.EvcilHayvan>
+
+@{
+    ViewData["Title"] = "Evcil Hayvanlar";
+}
+
+<div class="container mt-4">
+
+    <h2>Evcil Hayvanlar</h2>
+
+    @if (User.IsInRole("Uye"))
+    {
+        <a asp-action="Create" class="btn btn-success mb-3">
+            + Yeni Hayvan Ekle
+        </a>
+    }
+
+    @if (TempData["Hata"] is string hata)
+    {
+        <div class="alert alert-danger">@hata</div>
+    }
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped">
+
+            <thead class="table-dark">
+                <tr>
+                    <th>Ad</th>
+                    <th>Tür</th>
+                    <th>Irk</th>
+                    <th>Doğum Tarihi</th>
+                    <th>Kilo</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var hayvan in Model)
+                {
+                    <tr>
+                        <td>@hayvan.Ad</td>
+                        <td>@hayvan.Tur</td>
+                        <td>@hayvan.Irk</td>
+                        <td>@hayvan.DogumTarihi.ToString("dd.MM.yyyy")</td>
+                        <td>@hayvan.Kilo kg</td>
+
+                        <td>
+                            <a asp-controller="Asi"
+                               asp-action="Index"
+                               asp-route-hayvanId="@hayvan.Id"
+                               class="btn btn-info btn-sm">
+                                Aşılar
+                            </a>
+
+                            <a asp-action="Edit"
+                               asp-route-id="@hayvan.Id"
+                               class="btn btn-warning btn-sm">
+                                Düzenle
+                            </a>
+
+                            <form asp-action="Delete"
+                                  asp-route-id="@hayvan.Id"
+                                  method="post"
+                                  class="d-inline"
+                                  onsubmit="return confirm('Silmek istiyor musunuz?');">
+
+                                <button class="btn btn-danger btn-sm">
+                                    Sil
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+
+        </table>
+    </div>
+</div>

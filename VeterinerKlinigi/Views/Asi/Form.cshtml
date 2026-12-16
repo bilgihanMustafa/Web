@@ -1,0 +1,65 @@
+@model VeterinerKlinigi.Models.AsiFormModel
+
+@{
+    bool duzenle = Model.Id != 0;
+    string islem = duzenle ? "Edit" : "Create";
+    ViewData["Title"] = duzenle ? "Aşı Düzenle" : "Aşı Ekle";
+}
+
+<div class="container mt-4">
+
+    <div class="card shadow mx-auto" style="max-width:600px">
+
+        <div class="card-body p-4">
+
+            <h3>@ViewData["Title"]</h3>
+
+            <form asp-action="@islem"
+                  asp-route-id="@(duzenle ? Model.Id : (int?)null)"
+                  method="post">
+
+                <input type="hidden" asp-for="EvcilHayvanId" />
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger"></div>
+
+                <div class="mb-3">
+                    <label>Aşı Adı</label>
+                    <input asp-for="AsiAdi" class="form-control" />
+                    <span asp-validation-for="AsiAdi"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label>Uygulama Tarihi</label>
+                    <input asp-for="UygulamaTarihi"
+                           type="date" class="form-control" />
+                    <span asp-validation-for="UygulamaTarihi"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label>Sonraki Doz Tarihi</label>
+                    <input asp-for="SonrakiDozTarihi"
+                           type="date" class="form-control" />
+                    <span asp-validation-for="SonrakiDozTarihi"
+                          class="text-danger"></span>
+                </div>
+
+                <button class="btn btn-success">Kaydet</button>
+
+                <a asp-action="Index"
+                   asp-route-hayvanId="@Model.EvcilHayvanId"
+                   class="btn btn-secondary">
+                    Geri Dön
+                </a>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

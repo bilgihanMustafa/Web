@@ -19,6 +19,8 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 .AddEntityFrameworkStores<ApplicationDbContext>();
 builder.Services.AddControllersWithViews();
 
+builder.Services.AddScoped<VeterinerKlinigi.Services.AsiService>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
