@@ -3,33 +3,43 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - VeterinerKlinigi</title>
+    <title>@ViewData["Title"] - Veteriner Kliniği</title>
+
     <script type="importmap"></script>
+
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/VeterinerKlinigi.styles.css" asp-append-version="true" />
 </head>
+
 <body>
+
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+
+        <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm mb-3">
+
             <div class="container-fluid">
 
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                <a class="navbar-brand fw-bold"
+                   asp-area=""
+                   asp-controller="Home"
+                   asp-action="Index">
                     Veteriner Kliniği
                 </a>
 
-                <button class="navbar-toggler" type="button"
+                <button class="navbar-toggler"
+                        type="button"
                         data-bs-toggle="collapse"
-                        data-bs-target=".navbar-collapse"
-                        aria-controls="navbarSupportedContent"
+                        data-bs-target="#anaMenu"
+                        aria-controls="anaMenu"
                         aria-expanded="false"
-                        aria-label="Menüyü aç veya kapat">
+                        aria-label="Menüyü aç">
 
                     <span class="navbar-toggler-icon"></span>
 
                 </button>
 
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                <div class="collapse navbar-collapse" id="anaMenu">
 
                     <ul class="navbar-nav flex-grow-1">
 
@@ -39,15 +49,6 @@
                                asp-controller="Home"
                                asp-action="Index">
                                 Ana Sayfa
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link text-dark"
-                               asp-area=""
-                               asp-controller="Home"
-                               asp-action="Privacy">
-                                Gizlilik
                             </a>
                         </li>
 
@@ -61,7 +62,85 @@
                                     Yönetici Paneli
                                 </a>
                             </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link text-dark"
+                                   asp-area=""
+                                   asp-controller="Randevu"
+                                   asp-action="Index">
+                                    Randevu Yönetimi
+                                </a>
+                            </li>
                         }
+
+                        @if (User.IsInRole("Uye"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark"
+                                   asp-area=""
+                                   asp-controller="Hayvan"
+                                   asp-action="Index">
+                                    Hayvanlarım
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link text-dark"
+                                   asp-area=""
+                                   asp-controller="Randevu"
+                                   asp-action="Index">
+                                    Randevularım
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link text-dark"
+                                   asp-area=""
+                                   asp-controller="Randevu"
+                                   asp-action="Form">
+                                    Randevu Al
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link text-dark"
+                                   asp-area=""
+                                   asp-controller="Asi"
+                                   asp-action="Index">
+                                    Aşı Takvimi
+                                </a>
+                            </li>
+                        }
+
+                        @if (User.IsInRole("Veteriner"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark"
+                                   asp-area=""
+                                   asp-controller="Randevu"
+                                   asp-action="Index">
+                                    Veteriner Paneli
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link text-dark"
+                                   asp-area=""
+                                   asp-controller="Asi"
+                                   asp-action="Index">
+                                    Hasta Aşı Kayıtları
+                                </a>
+                            </li>
+                        }
+
+                        <li class="nav-item">
+                            <a class="nav-link text-dark"
+                               asp-area=""
+                               asp-controller="Home"
+                               asp-action="Privacy">
+                                Gizlilik
+                            </a>
+                        </li>
 
                     </ul>
 
@@ -73,19 +152,24 @@
     </header>
 
     <div class="container">
+
         <main role="main" class="pb-3">
             @RenderBody()
         </main>
+
     </div>
 
     <footer class="border-top footer text-muted">
         <div class="container">
+
             &copy; 2026 - Veteriner Kliniği -
+
             <a asp-area=""
                asp-controller="Home"
                asp-action="Privacy">
                 Gizlilik
             </a>
+
         </div>
     </footer>
 

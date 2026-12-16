@@ -20,6 +20,7 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 builder.Services.AddControllersWithViews();
 
 builder.Services.AddScoped<VeterinerKlinigi.Services.AsiService>();
+builder.Services.AddScoped<VeterinerKlinigi.Services.RandevuService>();
 
 var app = builder.Build();
 

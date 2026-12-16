@@ -1,0 +1,102 @@
+@model List<VeterinerKlinigi.Models.Randevu>
+@using VeterinerKlinigi.Models
+@using VeterinerKlinigi.Services
+@{
+    bool uye = User.IsInRole("Uye");
+    bool admin = User.IsInRole("Admin");
+    bool hekim = User.IsInRole("Veteriner");
+    ViewData["Title"] = admin ? "Klinik randevuları" : hekim ? "Veteriner paneli" : "Randevularım";
+    var simdi = RandevuService.Simdi;
+    var tr = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+    var sirali = Model.OrderBy(r => r.Baslangic >= simdi ? 0 : 1)
+        .ThenBy(r => r.Baslangic >= simdi ? r.Baslangic.Ticks : -r.Baslangic.Ticks);
+}
+<link rel="stylesheet" href="~/css/randevu.css" asp-append-version="true" />
+<section class="rv">
+    <header class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <h1 class="m-0">@ViewData["Title"]</h1>
+        @if (uye)
+        {
+            <a asp-action="Form" class="btn btn-success">+ Randevu al</a>
+        }
+    </header>
+    @if (TempData["RandevuMesaj"] is string mesaj)
+    {
+        <div class="alert alert-success" role="status">@mesaj</div>
+    }
+    @if (TempData["RandevuHata"] is string hata)
+    {
+        <div class="alert alert-danger" role="alert">@hata</div>
+    }
+    @if (Model.Count == 0)
+    {
+        <p class="rv-box">Henüz randevu yok.</p>
+    }
+    @foreach (var r in sirali)
+    {
+        var bekliyor = r.Durum == RandevuDurumu.Bekliyor;
+        var onayli = r.Durum == RandevuDurumu.Onaylandi;
+        var bitti = r.Durum == RandevuDurumu.Tamamlandi;
+        var durum = r.Durum switch
+        {
+            RandevuDurumu.Bekliyor => "Onay bekliyor",
+            RandevuDurumu.Onaylandi => "Onaylandı",
+            RandevuDurumu.Reddedildi => "Reddedildi",
+            RandevuDurumu.Tamamlandi => "Tamamlandı",
+            _ => "İptal edildi"
+        };
+        <article class="rv-box">
+            <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
+                <h2 class="m-0">@(r.EvcilHayvan?.Ad) · @(r.Hizmet?.Ad)</h2>
+                <span class="rv-status rv-@r.Durum">@durum</span>
+            </div>
+            <p class="mt-2 mb-1">
+                <strong>@r.Baslangic.ToString("dd MMMM yyyy, dddd", tr)</strong>
+                · @r.Baslangic.ToString("HH:mm") – @r.Bitis.ToString("HH:mm")
+            </p>
+            <p class="text-muted">@(r.Veteriner?.AdSoyad) · @r.SureDakika dk · @r.Ucret.ToString("N2", tr) TL · Hasta #@r.EvcilHayvanId</p>
+            @if (bitti && !string.IsNullOrWhiteSpace(r.MuayeneNotu))
+            {
+                <p class="rv-note"><strong>Muayene notu</strong><br />@r.MuayeneNotu</p>
+            }
+            <form asp-action="Islem" asp-route-id="@r.Id" method="post" class="d-flex gap-2 flex-wrap">
+                @if (uye && bekliyor && r.Baslangic > simdi)
+                {
+                    <a asp-action="Form" asp-route-id="@r.Id" class="btn btn-outline-primary btn-sm">Düzenle</a>
+                }
+                @if ((hekim || admin) && bekliyor)
+                {
+                    @if (r.Baslangic > simdi)
+                    {
+                        <button name="islem" value="onayla" class="btn btn-success btn-sm">Onayla</button>
+                    }
+                    <button name="islem" value="reddet" class="btn btn-outline-danger btn-sm">Reddet</button>
+                }
+                @if ((uye || admin) && (bekliyor || onayli) && r.Baslangic > simdi)
+                {
+                    <button name="islem" value="iptal" class="btn btn-outline-danger btn-sm"
+                            onclick="return confirm('Bu randevu iptal edilsin mi?')">İptal et</button>
+                }
+                @if ((uye || admin) && (r.Durum == RandevuDurumu.Reddedildi || r.Durum == RandevuDurumu.IptalEdildi))
+                {
+                    <button name="islem" value="sil" class="btn btn-outline-danger btn-sm"
+                            onclick="return confirm('Bu kayıt kalıcı olarak silinsin mi?')">Kaydı sil</button>
+                }
+            </form>
+            @if (hekim && (bitti || (onayli && r.Baslangic <= simdi)))
+            {
+                <form asp-action="Islem" asp-route-id="@r.Id" method="post" class="mt-2">
+                    <label for="not-@r.Id">Hayvan sahibinin göreceği muayene notu</label>
+                    <textarea name="notMetni" id="not-@r.Id" required maxlength="2000" class="form-control" rows="3">@r.MuayeneNotu</textarea>
+                    <button class="btn btn-success mt-2" name="islem" value="@(bitti ? "not" : "tamamla")">
+                        @(bitti ? "Notu güncelle" : "Muayeneyi tamamla")
+                    </button>
+                </form>
+            }
+            else if (hekim && onayli)
+            {
+                <small>Muayene notu için başlangıç saati geldiğinde sayfayı yenile.</small>
+            }
+        </article>
+    }
+</section>

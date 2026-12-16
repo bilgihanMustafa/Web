@@ -1,0 +1,76 @@
+@model VeterinerKlinigi.Models.RandevuFormModel
+@using VeterinerKlinigi.Services
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Randevu al" : "Randevuyu düzenle";
+    var bugun = DateOnly.FromDateTime(RandevuService.Simdi).ToString("yyyy-MM-dd");
+    var saat = Model.Saat?.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+}
+<link rel="stylesheet" href="~/css/randevu.css" asp-append-version="true" />
+<section class="rv rv-form">
+    <a asp-action="Index" class="rv-back">← Randevularım</a>
+    <h1>@ViewData["Title"]</h1>
+    @if (Model.Hayvanlar.Count == 0)
+    {
+        <p>Randevu almak için önce bir hayvan kaydet.</p>
+        <a class="btn btn-success" asp-controller="Hayvan" asp-action="Create">Hayvan ekle</a>
+    }
+    else if (Model.Hizmetler.Count == 0)
+    {
+        <p>Klinik henüz bir hizmet tanımlamadı.</p>
+    }
+    else
+    {
+        <form asp-controller="Randevu" asp-action="Form" method="post" class="rv-box"
+              id="randevuForm" data-api="@Url.Content("~/api/randevu/saatler")"
+              data-vet="@Model.VeterinerId" data-saat="@saat">
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <label asp-for="EvcilHayvanId">Evcil hayvan</label>
+                    <select asp-for="EvcilHayvanId" required class="form-select">
+                        <option value="">Hayvan seç</option>
+                        @foreach (var h in Model.Hayvanlar)
+                        {
+                            <option value="@h.Id">@h.Ad · @h.Tur (#@h.Id)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="Tarih">Randevu tarihi</label>
+                    <input asp-for="Tarih" asp-format="{0:yyyy-MM-dd}" type="date" required min="@bugun" class="form-control"/>
+                </div>
+                <div class="col-12">
+                    <label asp-for="HizmetId">Hizmet, süre ve ücret</label>
+                    <select asp-for="HizmetId" required class="form-select">
+                        <option value="">Hizmet seç</option>
+                        @foreach (var h in Model.Hizmetler)
+                        {
+                            <option value="@h.Id">@h.Ad · @h.SureDakika dk · @h.Ucret.ToString("N2") TL</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-sm-7">
+                    <label asp-for="VeterinerId">Veteriner</label>
+                    <select asp-for="VeterinerId" required class="form-select" disabled>
+                        <option value="">Veteriner seç</option>
+                    </select>
+                </div>
+                <div class="col-sm-5">
+                    <label asp-for="Saat">Başlangıç saati</label>
+                    <select asp-for="Saat" required class="form-select" disabled>
+                        <option value="">Saat seç</option>
+                    </select>
+                </div>
+            </div>
+            <p class="mt-3 text-muted" role="status" id="rvDurum">Hayvan, tarih ve hizmet seçtiğinde uygun saatler listelenir.</p>
+            <noscript>Uygun saatlerin listelenmesi için JavaScript'i aç.</noscript>
+            <button type="submit" class="btn btn-success" disabled>Onaya gönder</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+        </form>
+    }
+</section>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/randevu.js" asp-append-version="true"></script>
+}

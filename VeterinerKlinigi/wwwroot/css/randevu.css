@@ -1,0 +1,15 @@
+.rv{max-width:850px;margin:2rem auto 5rem;color:#153c38}
+.rv-form{max-width:700px}
+.rv h1{font-size:clamp(1.6rem,4vw,2.1rem);font-weight:650;letter-spacing:-.03em;margin:1rem 0 1.5rem}
+.rv h2{font-size:1.2rem;font-weight:650}
+.rv .rv-box{padding:clamp(1rem,3vw,1.6rem);border:1px solid #d4e5e1;border-radius:16px;margin-bottom:1rem;box-shadow:0 5px 18px #19483e08;background:#fff;overflow-wrap:anywhere}
+.rv label{font-weight:600;margin-bottom:.4rem}
+.rv-back{color:#14645a;text-decoration:none}
+.rv .btn-success{background:#12695b;border-color:#12695b}
+.rv .btn-success:hover{background:#08483e}
+.rv-status{font-size:.88rem;font-weight:600;padding:.3rem .7rem;border-radius:2rem;color:#4b5563;background:#f0f2f4}
+.rv-Bekliyor{background:#fef1cb;color:#704901}
+.rv-Onaylandi{background:#d9f5e8;color:#11553e}
+.rv-Tamamlandi{background:#e1edff;color:#204c88}
+.rv-Reddedildi{background:#fbe6e6;color:#923030}
+.rv-note{white-space:pre-line;background:#f2f8f6;padding:1rem;border-radius:.6rem}
