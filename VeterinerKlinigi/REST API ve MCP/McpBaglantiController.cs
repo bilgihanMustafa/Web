@@ -9,7 +9,7 @@ namespace VeterinerKlinigi.Entegrasyon;
 public sealed class McpBaglantiController(UserManager<IdentityUser> uyeler,
     KlinikAnahtarlari anahtarlar) : Controller
 {
-    private const string Sayfa = "~/Entegrasyon/Baglanti.cshtml";
+    private const string Sayfa = "~/REST API ve MCP/Baglanti.cshtml";
 
     [HttpGet]
     public IActionResult Index() => View(Sayfa);
